@@ -39,3 +39,15 @@ python scripts/07_benchmark_budgets.py --config outputs/final_frozen/config.yaml
 Use the historical teacher-forcing protocol for the precision reproduction. Run `scripts/09_validate_precision.py` with the frozen config and a fresh output directory, first with its built-in seven cases and then with the five archived failed pilot inputs in `pilot_failures.json`. A failed gate returns exit code 1 and saves its observations.
 
 For the small historical pilot, use the Stage 1 calibration and evaluation NPZ files, the default config with `model.precision_mode=nf4_fp32_from_fp16`, and the four/one split in `../reports/final/pilot/manifest.json`. Run scripts 02, 03 and 04. Sample models depend on the Colab runtime contract and are unsuitable for this laptop's live experiment.
+
+## Full-panel follow-up
+
+The follow-up uses the original fitted models and all 80 first turns in the archived evaluation order. The first string in `evidence/full_panel/prompts.json` is a separate warmup excluded from all summaries. The two budget runs each time the five policies and greedy once per question. The original eight-question results and detailed precision diagnostics remain in `evidence/`.
+
+From `medusa-proj-skeleton`, create a fresh directory at `outputs/full_panel` and copy the fitted `outputs/final_tuned/real/models` directory into it, preserving its name. Run:
+
+```text
+python scripts/07_benchmark_budgets.py --config outputs/final_frozen/config.yaml --set out_dir=outputs/full_panel "compare.budgets=[16,63]" speed.n_prompts=80 speed.warmup_prompts=1 speed.prompt_file=../reports/final/evidence/full_panel/prompts.json
+```
+
+Pass its `outputs/full_panel/results` directory to the two timing audit commands in the report README. The full-panel audit checks the prompt hash, model contract, policy hashes, runtime versions and exact output tokens. Its bootstrap resamples paired questions within each budget.

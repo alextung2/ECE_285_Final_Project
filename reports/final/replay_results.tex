@@ -1,4 +1,4 @@
-\input{dependence}
+Across training and validation, the first two top ranks jointly matched 2,674 times in 13,602 states. The observed rate (19.66\%) exceeded the marginal product (14.30\%). We tested whether correcting this dependence changes branch selection on held-out prompts.
 \paragraph{Equal-budget comparison.} Each policy selects the same number of nonroot nodes. All 80 evaluation questions contributed, with a median of 59 complete states per question and a range of 1 to 59. The last two columns of Table~\ref{tab:replay} refer to a shared path pool and are independent of budget.
 \begin{table}[ht]\centering
 \caption{Mean committed tokens per eligible MT-Bench state at five draft budgets. The final columns report path prediction error (lower is better).}\label{tab:replay}
@@ -10,4 +10,12 @@ The fixed conditional tree gained the most at $B=8$, from 2.106 to 2.150 tokens 
 \includegraphics[width=.96\linewidth]{tables/paired_acceptance.pdf}
 \caption{Change in accepted tokens at equal budgets. Bars are per-budget 95\% paired prompt-bootstrap intervals on the same vertical scale. Every fixed contrast favors conditioning. The dynamic contrasts each admit gains and losses.}
 \end{figure}
-Increasing the budget from 63 to 96 adds 33 draft nodes. Even the best observed mean increases by only about 0.06 tokens per eligible state over that range. This diminishing return motivates measuring the cost of wider verification directly.
+\paragraph{Which part of the fixed estimator helps?} In a follow-up ablation, we fit a third fixed tree using the same training states and builder. It estimates each child rank's hit rate at its depth among matching parents, pooling across preceding ranks. The first contrast below adds parent survival to the marginal model. The second adds the preceding rank to the pooled model.
+\begin{center}
+\begin{tabular}{lrrrrr}\toprule
+Gain in tokens per state & $B=8$ & 16 & 32 & 63 & 96\\\midrule
+Parent survival & .0442 & .0086 & .0257 & .0079 & .0140\\
+Preceding rank & .0000 & .0187 & .0044 & .0112 & .0068\\\bottomrule
+\end{tabular}
+\end{center}
+All five survival contrasts had positive per-budget 95\% paired intervals. The preceding rank added a detectable gain at 16, 63 and 96 nodes. At 32 nodes its interval spanned zero; at 8 the realized counts agreed at every state.

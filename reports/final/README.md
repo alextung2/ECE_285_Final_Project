@@ -22,9 +22,17 @@ Compare the result with the [committed audit](evidence/trace_audit.json). Both c
 
 The timed runs can be audited with `python reports/final/audit_timing.py reports/final/evidence`. The script recomputes throughput, accepted tokens, speed ratios and exact output agreement from the per-prompt records.
 
+The [surviving-parent count ablation](evidence/tables/count_context.csv) separates parent survival from preceding rank. After extracting the trace archive, reproduce it with the first command below. The other two commands independently check the [80-question timing follow-up](evidence/full_panel/) and recompute its paired speed intervals and archived-reference comparisons.
+
+```text
+python reports/final/count_context.py replay_check/cached_reference --out replay_check/count_context.csv
+python reports/final/audit_timing.py reports/final/evidence/full_panel --prompts 80
+python reports/final/audit_full_panel.py reports/final/evidence/full_panel --out replay_check/full_panel_audit.csv
+```
+
 ## Build the report
 
-The editable source starts at [ECE285_Final_Report.tex](ECE285_Final_Report.tex). The PDF uses the [official NeurIPS 2026 style](https://neurips.cc/Conferences/2026/CallForPapers) with a course-report footer. It has nine pages of main text followed by references. Compile twice with pdfLaTeX from this directory. Run `python render_example.py` here to redraw the two-slot illustration. The reliability plot and measurement tables use the archived evidence. To regenerate those files after reproducing the study, run the following from the repository root:
+The editable source starts at [ECE285_Final_Report.tex](ECE285_Final_Report.tex). The PDF uses the [official NeurIPS 2026 style](https://neurips.cc/Conferences/2026/CallForPapers) with a course-report footer. It has nine pages of main text followed by references. Compile twice with pdfLaTeX from this directory. Run `python render_example.py` here to redraw the two-slot illustration and `python render_full_timing.py` to regenerate the full-panel timing tables. The reliability plot and measurement tables use the archived evidence. To regenerate those files after reproducing the study, run the following from the repository root:
 
 ```text
 python reports/final/render_tables.py medusa-proj-skeleton/outputs/final_tuned/real --out reports/final/tables
